@@ -1,0 +1,22 @@
+# Compiled Java class files
+target/
+**/target/
+
+# IDEs and editors
+/.idea/
+*.iml
+*.ipr
+*.iws
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# Logs and temporary files
+*.log
+
+# FXGL / runtime helper files
+cp.txt
+
+# Optional: ignore local Maven repository on this machine (commented out by default)
+# .m2/repository/
