@@ -14,8 +14,8 @@
 - [x] FXGL 3x3 TicTacToe grid wired to Game logic
 - [ ] Status display: Turn indicator
 - [x] Click handler: Symbol set, block occupied fields
-- [ ] Win/Draw message display
-- [ ] Restart button
+- [x] Win/Draw message display
+- [x] Restart button
 
 ## Spielregeln & Validierung
 - [x] Gewinnbedingung prüfen (horizontal, vertikal, diagonal)

@@ -43,10 +43,8 @@ public class Game {
     }
 
     public void reset() {
-        // Reset the underlying board by recreating it
-        // Reinitialize board with the same size
-        // (Assuming Board size is fixed and accessible)
-        // Instead, recreate a fresh board instance if needed
-
+        board.clear();
+        currentPlayer = Player.X;
+        state = GameState.RUNNING;
     }
 }
