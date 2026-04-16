@@ -3,19 +3,24 @@ package de.tictactoe;
 import com.almasb.fxgl.app.GameApplication;
 import com.almasb.fxgl.app.GameSettings;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.scene.layout.GridPane;
 import javafx.scene.paint.Color;
 
 import static com.almasb.fxgl.dsl.FXGL.*;
 
 public class MainFXGL extends GameApplication {
-    private final int size = 3;
+    private static final int SIZE = 3;
+    private static final double CELL_SIZE = 160;
 
-    private final Button[][] buttons = new Button[size][size];
+    private final Button[][] buttons = new Button[SIZE][SIZE];
 
-    private final Game game = new Game(size);
+    private final Game game = new Game(SIZE);
+
     private Label statusLabel;
 
     @Override
@@ -34,10 +39,10 @@ public class MainFXGL extends GameApplication {
         grid.setHgap(5);
         grid.setVgap(5);
 
-        for (int r = 0; r < size; r++) {
-            for (int c = 0; c < size; c++) {
+        for (int r = 0; r < SIZE; r++) {
+            for (int c = 0; c < SIZE; c++) {
                 Button b = new Button(" ");
-                b.setPrefSize(180, 180);
+                b.setPrefSize(CELL_SIZE, CELL_SIZE);
 
                 final int rr = r;
                 final int cc = c;
@@ -45,8 +50,8 @@ public class MainFXGL extends GameApplication {
                 b.setOnAction(e -> {
                     if (game.makeMove(rr, cc)) {
                         b.setText(String.valueOf(game.getBoard().getMark(rr, cc)));
-                        updateStatusLabel();
-                        checkGameState();
+                        updateTurnIndicator();
+                        updateEndStateIfNeeded();
                     }
                 });
 
@@ -56,55 +61,53 @@ public class MainFXGL extends GameApplication {
         }
 
         statusLabel = new Label();
-        statusLabel.setStyle("-fx-font-size: 20px; -fx-text-fill: white;");
+        statusLabel.setStyle("-fx-font-size: 20px; -fx-text-fill: black;");
 
         Button restartButton = new Button("Restart");
         restartButton.setOnAction(e -> restartGame());
 
-        GridPane uiRoot = new GridPane();
-        uiRoot.setPadding(new Insets(10));
-        uiRoot.setHgap(5);
-        uiRoot.setVgap(10);
+        HBox topBar = new HBox(12, statusLabel, restartButton);
+        topBar.setAlignment(Pos.CENTER_LEFT);
+        topBar.setPadding(new Insets(0, 10, 0, 10));
 
-        uiRoot.add(statusLabel, 0, 1);
-        uiRoot.add(restartButton, 0, 2);
-        uiRoot.add(grid, 0, 3);
+        VBox root = new VBox(10, topBar, grid);
+        root.setPadding(new Insets(10));
 
-        getGameScene().addUINode(uiRoot);
+        getGameScene().addUINode(root);
 
-        updateStatusLabel();
+        updateTurnIndicator();
     }
 
     private void restartGame() {
         game.reset();
 
-        for (int r = 0; r < size; r++) {
-            for (int c = 0; c < size; c++) {
+        for (int r = 0; r < SIZE; r++) {
+            for (int c = 0; c < SIZE; c++) {
                 buttons[r][c].setText(" ");
                 buttons[r][c].setDisable(false);
             }
         }
 
-        updateStatusLabel();
+        updateTurnIndicator();
     }
 
-    private void updateStatusLabel() {
+    /** Turn indicator (current player to move). */
+    private void updateTurnIndicator() {
         if (game.getState() == GameState.RUNNING) {
             statusLabel.setText("Turn: " + game.getCurrentPlayer());
-            statusLabel.setTextFill(Color.WHITE);
         }
     }
 
-    private void checkGameState() {
+    private void updateEndStateIfNeeded() {
         GameState currentState = game.getState();
 
         if (currentState == GameState.WIN_X) {
             statusLabel.setText("Player X Wins!");
-            statusLabel.setTextFill(Color.GREEN);
+            statusLabel.setTextFill(Color.LIMEGREEN);
             disableBoard();
         } else if (currentState == GameState.WIN_O) {
             statusLabel.setText("Player O Wins!");
-            statusLabel.setTextFill(Color.GREEN);
+            statusLabel.setTextFill(Color.LIMEGREEN);
             disableBoard();
         } else if (currentState == GameState.DRAW) {
             statusLabel.setText("It's a Draw!");
@@ -114,8 +117,8 @@ public class MainFXGL extends GameApplication {
     }
 
     private void disableBoard() {
-        for (int r = 0; r < size; r++) {
-            for (int c = 0; c < size; c++) {
+        for (int r = 0; r < SIZE; r++) {
+            for (int c = 0; c < SIZE; c++) {
                 buttons[r][c].setDisable(true);
             }
         }
